@@ -9,6 +9,8 @@ Você conversa só com o Claude. Ele chama o Nemotron sozinho, revisa o que volt
 
 ![Exemplo feito com o método: painel administrativo, tema claro](docs/tema-claro.jpg)
 
+*Painel feito pelo Nemotron com o método. [Abra e teste no navegador](https://santhiagoepic.github.io/chefe-ia/exemplo/dashboard-ia/).*
+
 ## Por que usar
 
 A parte cara de um projeto é escrever centenas de linhas de código. Com o /chefe, quem escreve é o Nemotron, e o Claude gasta tokens só com plano, revisão e testes.
@@ -85,6 +87,8 @@ Numa **sessão nova** do Claude Code, digite:
 O Claude prepara a pasta, escreve o plano, chama o Nemotron, revisa e te entrega o resultado com um resumo das rodadas. Só use o /chefe nos projetos em que quiser esse modo; nos outros, o Claude trabalha normalmente.
 
 ## Exemplo incluído
+
+**Veja funcionando:** https://santhiagoepic.github.io/chefe-ia/exemplo/dashboard-ia/
 
 [`exemplo/dashboard-ia`](exemplo/dashboard-ia) é um painel administrativo feito inteiro pelo Nemotron e aprovado na 3ª rodada. Ele tem:
 
