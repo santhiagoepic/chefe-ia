@@ -67,7 +67,7 @@ O script procura o OpenCode nesta ordem:
 ## Instalação
 
 ```powershell
-git clone https://github.com/<seu-usuario>/chefe-ia.git
+git clone https://github.com/santhiagoepic/chefe-ia.git
 cd chefe-ia
 powershell -NoProfile -ExecutionPolicy Bypass -File .\instalar.ps1
 ```
