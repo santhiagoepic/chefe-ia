@@ -7,9 +7,7 @@ Uma *skill* para o [Claude Code](https://claude.com/claude-code) que monta uma *
 
 Você conversa só com o Claude. Ele chama o Nemotron sozinho, revisa o que voltou e manda corrigir até ficar bom.
 
-![Exemplo feito com o método: painel administrativo, tema claro](docs/tema-claro.jpg)
-
-*Painel feito pelo Nemotron com o método. [Abra e teste no navegador](https://santhiagoepic.github.io/chefe-ia/exemplo/dashboard-ia/).*
+**Site com o passo a passo da instalação:** https://santhiagoepic.github.io/chefe-ia/
 
 ## Por que usar
 
@@ -54,16 +52,17 @@ O que vem na skill:
 
 - **Windows** com PowerShell 5.1 ou mais novo. Os scripts usam comandos do Windows; macOS e Linux não foram testados.
 - **Claude Code.** O app desktop é o recomendado, porque o chefe testa a página no navegador embutido.
-- **OpenCode** (CLI ou Desktop) com o provedor **NVIDIA** configurado. Para isso:
-  - pegue uma chave de API em [build.nvidia.com](https://build.nvidia.com);
-  - conecte o provedor no OpenCode;
-  - confira se o modelo aparece: o padrão é `nvidia/nvidia/nemotron-3-ultra-550b-a55b`.
-- **Git** e, para o verificador de JS, **Node.js**.
+- **Git** e **Node.js**.
+- **OpenCode** com o provedor **NVIDIA** configurado (o passo a passo completo está [no site](https://santhiagoepic.github.io/chefe-ia/#instalar)):
+  1. Instale o OpenCode com `npm install -g @opencode/cli`, ou baixe o [OpenCode Desktop](https://opencode.ai/download).
+  2. Gere uma chave de API (`nvapi-…`) em [build.nvidia.com](https://build.nvidia.com).
+  3. Rode `opencode auth login`, escolha **Nvidia** e cole a chave. Confira com `opencode auth list`.
+  4. Veja se o modelo padrão `nvidia/nvidia/nemotron-3-ultra-550b-a55b` aparece em `opencode models`.
 
 O script procura o OpenCode nesta ordem:
 
 1. a variável de ambiente `CHEFE_OPENCODE`;
-2. o comando `opencode` no PATH;
+2. o comando `opencode` (ou `opencode-v2`) no PATH;
 3. a instalação padrão do OpenCode Desktop.
 
 ## Instalação

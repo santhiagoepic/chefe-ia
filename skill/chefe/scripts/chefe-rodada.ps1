@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Continue'
 # OpenCode: variavel CHEFE_OPENCODE > comando 'opencode' no PATH > instalacao do OpenCode Desktop no Windows
 $oc = $env:CHEFE_OPENCODE
-if (-not $oc) { $oc = (Get-Command opencode -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
+if (-not $oc) { $oc = (Get-Command opencode, opencode-v2 -ErrorAction SilentlyContinue | Select-Object -First 1).Source }
 if (-not $oc) { $oc = Join-Path $env:LOCALAPPDATA 'Programs\ai.opencode.desktop\resources\opencode-cli.exe' }
 if (-not (Test-Path $oc)) { Write-Output "ERRO: OpenCode nao encontrado. Instale o OpenCode ou defina CHEFE_OPENCODE com o caminho do executavel."; exit 1 }
 $Projeto = (Resolve-Path $Projeto).Path

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/chefe · Claude chefe, Nemotron programador</title>
+<meta name="description" content="Skill para Claude Code: o Claude planeja e revisa, o NVIDIA Nemotron (via OpenCode) escreve o código. Economize tokens do Claude.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f8; --text: #172033; --muted: #556179;
+    --border: #dde2ee; --primary: #2f5bea; --primary-soft: #e6ecff; --ok: #1f7a4d; --warn: #8a5a00; --warn-bg: #fff4d6;
+    --code-bg: #0f172a; --code-text: #e2e8f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --surface: #121b2e; --surface-2: #19243b; --text: #e6ebf5; --muted: #9aa6bf;
+      --border: #26324d; --primary: #7c9bff; --primary-soft: #1d2a4d; --ok: #4ade80; --warn: #fbbf24; --warn-bg: #2a2210;
+      --code-bg: #060b16; --code-text: #e2e8f0;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  button { font: inherit; }
+  a { color: var(--primary); }
+  .pagina { max-width: 860px; margin: 0 auto; padding: 0 20px 64px; }
+  .topo { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; }
+  .topo__marca { font-weight: 700; font-size: 18px; }
+  .topo__link { text-decoration: none; font-weight: 600; }
+  .hero { padding: 40px 0 24px; }
+  .hero__titulo { font-size: clamp(30px, 6vw, 46px); line-height: 1.15; margin: 0 0 16px; }
+  .hero__destaque { color: var(--primary); }
+  .hero__texto { font-size: 19px; color: var(--muted); margin: 0 0 24px; max-width: 680px; }
+  .botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  .botao { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  .botao--primario { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .secao { margin-top: 48px; }
+  .secao__titulo { font-size: 26px; margin: 0 0 16px; }
+  .cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+  .cartao { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .cartao__titulo { margin: 0 0 8px; font-size: 17px; }
+  .cartao__texto { margin: 0; color: var(--muted); }
+  .fluxo { display: grid; gap: 10px; counter-reset: fluxo; padding: 0; margin: 0; list-style: none; }
+  .fluxo__item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px 14px 56px; position: relative; }
+  .fluxo__item::before { counter-increment: fluxo; content: counter(fluxo); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  .tabela { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .tabela th, .tabela td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .nota { color: var(--muted); font-size: 15px; }
+  .aviso { background: var(--warn-bg); color: var(--text); border-left: 4px solid var(--warn); border-radius: 8px; padding: 12px 16px; margin: 16px 0; }
+  .passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+  .passo { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .passo__titulo { margin: 0 0 8px; font-size: 18px; }
+  .passo__num { color: var(--primary); margin-right: 6px; }
+  .passo p { margin: 8px 0; }
+  .codigo { position: relative; margin: 12px 0 4px; }
+  .codigo pre { margin: 0; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 14px 92px 14px 16px; overflow-x: auto; font: 14px/1.5 ui-monospace, Consolas, monospace; }
+  .codigo__copiar { position: absolute; top: 8px; right: 8px; min-height: 32px; padding: 0 12px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; cursor: pointer; font-size: 13px; }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .92em; background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+  .problemas { display: grid; gap: 12px; }
+  .problema { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px 20px; }
+  .fluxo, .passos, .problemas { grid-template-columns: minmax(0, 1fr); }
+  .problema summary { cursor: pointer; font-weight: 600; padding: 12px 0; }
+  .exemplo { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: center; }
+  .exemplo__img { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+  .rodape { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  @media (max-width: 640px) { .exemplo { grid-template-columns: 1fr; } .hero__texto { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header class="topo">
+    <span class="topo__marca">/chefe</span>
+    <a class="topo__link" href="https://github.com/santhiagoepic/chefe-ia">GitHub →</a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1 class="hero__titulo">O Claude <span class="hero__destaque">chefia</span>.<br>O Nemotron <span class="hero__destaque">programa</span>.</h1>
+      <p class="hero__texto">Uma skill para o Claude Code que monta uma equipe de duas IAs. O Claude planeja, revisa e testa. O NVIDIA Nemotron, pelo OpenCode, escreve o código. Você conversa só com o Claude e gasta menos tokens dele.</p>
+      <div class="botoes">
+        <a class="botao botao--primario" href="#instalar">Como instalar</a>
+        <a class="botao" href="exemplo/dashboard-ia/">Ver um projeto feito com o método</a>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-papeis">
+      <h2 class="secao__titulo" id="t-papeis">Quem faz o quê</h2>
+      <div class="cartoes">
+        <article class="cartao"><h3 class="cartao__titulo">Você</h3><p class="cartao__texto">Diz o que quer construir e aprova o resultado. Fala só com o Claude.</p></article>
+        <article class="cartao"><h3 class="cartao__titulo">Claude (chefe)</h3><p class="cartao__texto">Escreve o plano com critérios de aceite, revisa o código, testa no navegador e aprova ou manda corrigir.</p></article>
+        <article class="cartao"><h3 class="cartao__titulo">Nemotron (programador)</h3><p class="cartao__texto">Escreve e corrige todo o código, seguindo o plano e regras de segurança fixas.</p></article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-ciclo">
+      <h2 class="secao__titulo" id="t-ciclo">Como funciona</h2>
+      <ol class="fluxo">
+        <li class="fluxo__item">Você digita <code>/chefe</code> e descreve o projeto.</li>
+        <li class="fluxo__item">O Claude escreve o <code>PLANO.md</code> com escopo, arquivos, design e critérios A1, A2…</li>
+        <li class="fluxo__item">O Nemotron implementa e escreve o <code>RELATORIO.md</code>. Cada rodada vira um commit Git.</li>
+        <li class="fluxo__item">O Claude revisa com um verificador automático, o <code>git diff</code> e testes no navegador.</li>
+        <li class="fluxo__item">Se faltar algo, o <code>REVISAO.md</code> lista as correções (R1, R2…) e o Nemotron corrige. Depois de 3 rodadas sem aprovar, o Claude pergunta a você.</li>
+      </ol>
+    </section>
+
+    <section class="secao" aria-labelledby="t-economia">
+      <h2 class="secao__titulo" id="t-economia">Economia de tokens</h2>
+      <table class="tabela">
+        <thead><tr><th scope="col">Projeto de exemplo (painel, ~2.500 linhas)</th><th scope="col">Uso da janela de 5h do Claude</th></tr></thead>
+        <tbody>
+          <tr><td>Com o /chefe (3 rodadas)</td><td>+9 pontos</td></tr>
+          <tr><td>Estimativa fazendo só com o Claude</td><td>+12 a 15 pontos</td></tr>
+        </tbody>
+      </table>
+      <p class="nota">Economia estimada de 30–40% numa única medição, não num benchmark. Compensa em projetos médios e grandes (acima de ~300 linhas). Para ajustes pequenos, é mais barato pedir direto ao Claude.</p>
+    </section>
+
+    <section class="secao" id="instalar" aria-labelledby="t-instalar">
+      <h2 class="secao__titulo" id="t-instalar">Instalação passo a passo</h2>
+      <div class="aviso">Os scripts foram feitos e testados no <strong>Windows</strong> (PowerShell). Em macOS e Linux não foram testados. Rode os comandos no PowerShell.</div>
+      <ol class="passos">
+        <li class="passo">
+          <h3 class="passo__titulo"><span class="passo__num">1.</span>Programas básicos</h3>
+          <p>Instale:</p>
+          <ul>
+            <li>o <a href="https://claude.com/claude-code">Claude Code</a>, de preferência o app desktop, porque o chefe testa as páginas no navegador embutido;</li>
+            <li>o <a href="https://git-scm.com/download/win">Git</a>;</li>
+            <li>o <a href="https://nodejs.org">Node.js</a>, usado para checar a sintaxe do JavaScript e para instalar o OpenCode pelo npm.</li>
+          </ul>
+        </li>
+
+        <li class="passo">
+          <h3 class="passo__titulo"><span class="passo__num">2.</span>Instale o OpenCode</h3>
+          <p>O OpenCode é o programa que roda o Nemotron. Pelo npm:</p>
+          <div class="codigo"><pre><code>npm install -g @opencode/cli</code></pre></div>
+          <p>Também dá para usar o <a href="https://opencode.ai/download">app OpenCode Desktop</a>: o /chefe encontra o executável dele sozinho. Confira se o OpenCode está instalado:</p>
+          <div class="codigo"><pre><code>opencode --version</code></pre></div>
+        </li>
+
+        <li class="passo">
+          <h3 class="passo__titulo"><span class="passo__num">3.</span>Pegue a chave de API da NVIDIA</h3>
+          <p>Entre em <a href="https://build.nvidia.com">build.nvidia.com</a> com sua conta NVIDIA, que pode ser criada de graça, e gere uma <strong>API key</strong>. A chave começa com <code>nvapi-</code>.</p>
+          <p>Guarde a chave só para você: nunca coloque em arquivos do projeto nem no GitHub.</p>
+        </li>
+
+        <li class="passo">
+          <h3 class="passo__titulo"><span class="passo__num">4.</span>Conecte a NVIDIA no OpenCode</h3>
+          <p>Rode o comando, escolha <strong>Nvidia</strong> na lista e cole a chave quando ele pedir:</p>
+          <div class="codigo"><pre><code>opencode auth login</code></pre></div>
+          <p>Confira se a conexão ficou salva. Deve aparecer uma linha com <code>Nvidia … stored</code>:</p>
+          <div class="codigo"><pre><code>opencode auth list</code></pre></div>
+        </li>
+
+        <li class="passo">
+          <h3 class="passo__titulo"><span class="passo__num">5.</span>Teste o Nemotron</h3>
+          <p>Veja se o modelo padrão do /chefe aparece na lista:</p>
+          <div class="codigo"><pre><code>opencode models | Select-String nemotron</code></pre></div>
+          <p>Procure <code>nvidia/nvidia/nemotron-3-ultra-550b-a55b</code>. Depois faça um teste rápido:</p>
+          <div class="codigo"><pre><code>opencode run --model nvidia/nvidia/nemotron-3-ultra-550b-a55b "Responda apenas: ok"</code></pre></div>
+        </li>
+
+        <li class="passo">
+          <h3 class="passo__titulo"><span class="passo__num">6.</span>Instale a skill /chefe</h3>
+          <div class="codigo"><pre><code>git clone https://github.com/santhiagoepic/chefe-ia.git
+cd chefe-ia
+powershell -NoProfile -ExecutionPolicy Bypass -File .\instalar.ps1</code></pre></div>
+          <p>O instalador copia a skill para <code>%USERPROFILE%\.claude\skills\chefe</code>. Se já existir uma pasta com esse nome, ele para sem alterar nada.</p>
+        </li>
+
+        <li class="passo">
+          <h3 class="passo__titulo"><span class="passo__num">7.</span>Use</h3>
+          <p>Abra uma <strong>sessão nova</strong> do Claude Code. Sessões longas gastam mais, porque cada mensagem relê a conversa. Então digite:</p>
+          <div class="codigo"><pre><code>/chefe crie um site de receitas com busca, favoritos e modo escuro na pasta Documentos\receitas</code></pre></div>
+          <p>O Claude prepara a pasta, escreve o plano, chama o Nemotron, revisa e te entrega o resultado. Use o /chefe só nos projetos em que quiser esse modo; nos outros, o Claude trabalha normalmente.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="secao" aria-labelledby="t-problemas">
+      <h2 class="secao__titulo" id="t-problemas">Problemas comuns</h2>
+      <div class="problemas">
+        <details class="problema">
+          <summary>"OpenCode não encontrado"</summary>
+          <p>O script procura o OpenCode nesta ordem: a variável <code>CHEFE_OPENCODE</code>, o comando <code>opencode</code> no PATH e a pasta do OpenCode Desktop. Se instalou em outro lugar, informe o caminho:</p>
+          <div class="codigo"><pre><code>[Environment]::SetEnvironmentVariable('CHEFE_OPENCODE', 'C:\caminho\para\opencode.exe', 'User')</code></pre></div>
+          <p>Feche e abra o Claude Code depois.</p>
+        </details>
+        <details class="problema">
+          <summary>"A execução de scripts foi desabilitada neste sistema"</summary>
+          <p>Use os comandos exatamente como estão aqui, com <code>-ExecutionPolicy Bypass</code>. Esse parâmetro libera só aquela execução e não muda nenhuma configuração do Windows.</p>
+        </details>
+        <details class="problema">
+          <summary>A rodada ficou lenta ou o resumo mostra "429"</summary>
+          <p>A API gratuita da NVIDIA tem limite de requisições, e o OpenCode tenta de novo sozinho. Se travar, peça ao Claude para usar outro modelo, por exemplo <code>nvidia/nvidia/nemotron-3.5-super-vl-120b-a12b</code>.</p>
+        </details>
+        <details class="problema">
+          <summary>Que tipo de projeto funciona melhor?</summary>
+          <p>Sites e apps em HTML, CSS e JavaScript puros. O verificador automático e o kit de design foram feitos para eles. Outras linguagens funcionam pelo mesmo ciclo de plano, código e revisão, mas sem a checagem automática.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-exemplo">
+      <h2 class="secao__titulo" id="t-exemplo">Exemplo real</h2>
+      <div class="exemplo">
+        <a href="exemplo/dashboard-ia/"><img class="exemplo__img" src="docs/tema-claro.jpg" alt="Painel administrativo feito pelo Nemotron com o método /chefe"></a>
+        <div>
+          <p>Um painel administrativo com gráficos, tabela com filtros, menu e tema claro e escuro, escrito inteiro pelo Nemotron e aprovado pelo Claude na 3ª rodada.</p>
+          <p><a href="exemplo/dashboard-ia/">Abrir o painel</a> · <a href="https://github.com/santhiagoepic/chefe-ia/tree/main/exemplo/dashboard-ia">ver o plano, as revisões e os relatórios</a></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-seguranca">
+      <h2 class="secao__titulo" id="t-seguranca">Segurança</h2>
+      <p>O Nemotron recebe sempre as mesmas regras:</p>
+      <ul>
+        <li>trabalhar só na pasta do projeto;</li>
+        <li>não apagar arquivos que não criou;</li>
+        <li>não instalar nada;</li>
+        <li>não abrir navegador nem servidor.</li>
+      </ul>
+      <p>O script encerra servidores que ele deixe abertos. Cada rodada vira um commit Git local, então dá para desfazer qualquer passo.</p>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    Licença MIT · <a href="https://github.com/santhiagoepic/chefe-ia">código no GitHub</a> · projeto independente, sem vínculo com a Anthropic, a NVIDIA ou o OpenCode.
+  </footer>
+</div>
+<script>
+  document.querySelectorAll('.codigo').forEach(function (bloco) {
+    var botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'codigo__copiar';
+    botao.textContent = 'Copiar';
+    botao.addEventListener('click', function () {
+      navigator.clipboard.writeText(bloco.querySelector('code').textContent).then(function () {
+        botao.textContent = 'Copiado!';
+        setTimeout(function () { botao.textContent = 'Copiar'; }, 1500);
+      });
+    });
+    bloco.appendChild(botao);
+  });
+</script>
+</body>
+</html>
